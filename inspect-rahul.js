@@ -1,0 +1,22 @@
+const { chromium } = require('playwright');
+(async () => {
+  const browser = await chromium.launch({ headless: true });
+  const page = await browser.newPage();
+  await page.goto('https://rahulshettyacademy.com/loginpagePractise/');
+  await page.locator('#username').fill('rahulshettyacademy');
+  await page.locator('#password').fill('learning');
+  await page.locator('input[value="user"]').check();
+  await page.locator('#terms').check();
+  await page.locator('#signInBtn').click();
+  await page.waitForURL(/shop/);
+  console.log('After login URL:', page.url());
+  const card = page.locator('.card').filter({ hasText: /iPhone X/i }).first();
+  console.log('Card text:', await card.textContent());
+  const addButton = card.locator('button, a').filter({ hasText: /add/i }).first();
+  console.log('Add button text:', await addButton.textContent());
+  await addButton.click();
+  await page.waitForTimeout(2000);
+  const elements = await page.locator('button, a, span, div').evaluateAll(nodes => nodes.map(n => ({ tag: n.tagName, text: (n.textContent || '').trim().replace(/\s+/g, ' '), href: n.href || '', class: n.className })).filter(n => n.text && (n.text.includes('Checkout') || n.text.includes('Cart') || n.text.includes('Add') || n.text.includes('iPhone') || n.text.includes('1'))).slice(0, 80));
+  console.log(JSON.stringify(elements, null, 2));
+  await browser.close();
+})();
